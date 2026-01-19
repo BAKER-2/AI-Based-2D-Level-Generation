@@ -98,9 +98,3 @@ More experimental details, diagrams, and figures are available in the full repor
 If referencing this project, cite the provided report:
 
 Artificial Intelligence and Computer Vision Driven 2D Level Generation from Hand Drawn Sketches.pdf
-
-**Authors**
-
-Baker Huseyin
-
-Islah Haoues
