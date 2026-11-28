@@ -22,6 +22,61 @@ https://github.com/user-attachments/assets/0a715a80-6373-41c2-b364-2b53d0ff5279
 4. **Export.** The predicted mask is turned into a list of open floor cells and saved as JSON (`data/levels/final_level.json`).
 5. **Unity reconstruction.** `MapLoader.cs` reads the JSON with MiniJSON and places a 1×1 wall prefab on every cell that is not floor. `PlayerController.cs` (Rigidbody2D movement) and `CameraFollow.cs` make it playable.
 
+## Key code
+
+**Connecting rooms.** Each unconnected room is linked to its nearest connected room with an L-shaped corridor, which guarantees every room is reachable ([notebook](notebooks/ai_level_generation.ipynb), section 2).
+
+```python
+while unused:
+    # find closest pair (u in used, v in unused)
+    dists = [(np.hypot(u[0]-v[0], u[1]-v[1]), u, v)
+             for u in used for v in unused]
+    _, u, v = min(dists, key=lambda x: x[0])
+    # draw corridor: horizontal then vertical line
+    cv2.line(mask, u, (v[0], u[1]), 255, corridor_width)
+    cv2.line(mask, (v[0], u[1]), v, 255, corridor_width)
+    used.append(v)
+    unused.remove(v)
+```
+
+**U-Net forward pass.** Four encoder levels, a 1,024-channel bottleneck, and skip connections concatenated back in on the way up (section 3).
+
+```python
+def forward(self, x):
+    e1 = self.enc1(x); e2 = self.enc2(self.pool(e1))
+    e3 = self.enc3(self.pool(e2)); e4 = self.enc4(self.pool(e3))
+    b  = self.bottleneck(self.pool(e4))
+    d4 = self.dec4(torch.cat([self.up4(b), e4], 1))
+    d3 = self.dec3(torch.cat([self.up3(d4), e3], 1))
+    d2 = self.dec2(torch.cat([self.up2(d3), e2], 1))
+    d1 = self.dec1(torch.cat([self.up1(d2), e1], 1))
+    return torch.sigmoid(self.final(d1))
+```
+
+**Preparing a real sketch.** Otsu picks the black/white threshold automatically, so lighting and paper colour don't need tuning (section 4).
+
+```python
+orig = cv2.imread(HANDDRAWN_PATH, cv2.IMREAD_GRAYSCALE)
+_, binary = cv2.threshold(orig, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+resized_bin = cv2.resize(binary, (SYN_SIZE, SYN_SIZE), interpolation=cv2.INTER_NEAREST)
+```
+
+**Building the level in Unity.** Every grid cell that isn't floor gets a wall tile, with y flipped because image rows count downward ([`MapLoader.cs`](unity/Scripts/MapLoader.cs)).
+
+```csharp
+for (int x = 0; x <= maxX; x++)
+{
+    for (int y = 0; y <= maxY; y++)
+    {
+        if (emptyCoords.Contains($"{x},{y}"))
+            continue;  // floor cell, leave it open
+
+        var pos = new Vector3(x * cellSize, (maxY - y) * cellSize, 0f);
+        Instantiate(wallPrefab, pos, Quaternion.identity, this.transform);
+    }
+}
+```
+
 ## Results
 
 - The final sketch produced **6,600 floor cells** on a 128×128 grid. Unity filled the remaining **9,784 cells** with wall tiles, and the demo shows a player moving through the rebuilt level.
