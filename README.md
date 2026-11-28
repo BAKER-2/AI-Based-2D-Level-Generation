@@ -6,7 +6,9 @@ This project connects a small computer vision pipeline (Python, PyTorch, OpenCV)
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/BAKER-2/AI-Based-2D-Level-Generation/blob/main/notebooks/ai_level_generation.ipynb)
 
-![Binarized sketch and the U-Net output used to build the level](assets/pipeline.png)
+![Binarized sketch and the U-Net output, and the Unity level built from it](assets/pipeline.png)
+
+<sub>The Unity screenshot and demo come from the original run, when the loader placed tiles upside down (image rows count downward, Unity's y-axis points up). That's fixed in `MapLoader.cs`, so new runs keep the sketch's orientation.</sub>
 
 ### Demo
 
