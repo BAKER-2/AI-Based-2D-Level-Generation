@@ -1,7 +1,7 @@
 using UnityEngine;
 using System;
 using System.Collections.Generic;
-using MiniJSON;    // ← your JSON parser
+using MiniJSON;    // MIT-licensed parser: https://gist.github.com/darktable/1411710
 
 public class MapLoader : MonoBehaviour
 {
@@ -42,7 +42,7 @@ public class MapLoader : MonoBehaviour
 
         // 3) Read walls list into a lookup set, and track bounds
         var wallsList = data["walls"] as List<object>;
-        var emptyCoords = new HashSet<string>(); // these should remain empty
+        var emptyCoords = new HashSet<string>(); // open floor cells from the JSON
         int maxX = 0, maxY = 0;
 
         foreach (var entry in wallsList)
@@ -65,7 +65,9 @@ public class MapLoader : MonoBehaviour
                 if (emptyCoords.Contains($"{x},{y}"))
                     continue;  // skip—this is "room" (negative space)
                 
-                var pos = new Vector3(x * cellSize, y * cellSize, 0f);
+                // JSON uses image coordinates (y grows downward); Unity's y grows upward,
+                // so flip y to keep the level the same way up as the sketch.
+                var pos = new Vector3(x * cellSize, (maxY - y) * cellSize, 0f);
                 Instantiate(wallPrefab, pos, Quaternion.identity, this.transform);
             }
         }
