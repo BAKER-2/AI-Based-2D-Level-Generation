@@ -72,6 +72,6 @@ Python · PyTorch · OpenCV · NumPy · Albumentations · Google Colab · Unity 
 
 ## Credits
 
-Built by Baker Huseyin and Islah Haoues as the term project for Advanced Computer Vision (CMP5205). U-Net architecture from Ronneberger et al., 2015. JSON parsing with MiniJSON (MIT).
+Built by Baker Huseyin and Isla Haoues as the term project for Advanced Computer Vision (CMP5205). U-Net architecture from Ronneberger et al., 2015. JSON parsing with MiniJSON (MIT).
 
 Released under the [MIT License](LICENSE).
