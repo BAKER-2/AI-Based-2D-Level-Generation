@@ -1,0 +1,8 @@
+# Python dependencies for notebooks/ai_level_generation.ipynb (tested on Google Colab, Python 3.11)
+torch
+torchvision
+albumentations==1.3.0
+opencv-python
+numpy
+matplotlib
+tqdm
